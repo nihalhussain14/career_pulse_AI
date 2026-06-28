@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CareerPulse AI — Job Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #070b14;
+  --surface: #0d1424;
+  --card: #111827;
+  --border: #1e2d45;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --accent3: #10b981;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --glow: rgba(0,212,255,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background mesh ─────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,212,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(16,185,129,0.03) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── Grid lines ──────────────────────────────── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none; z-index: 0;
+}
+
+main { position: relative; z-index: 1; }
+
+/* ── Header ──────────────────────────────────── */
+header {
+  text-align: center;
+  padding: 64px 24px 40px;
+  position: relative;
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.25);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.logo-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+h1 span { color: var(--accent); }
+
+.subtitle {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+/* ── Form card ───────────────────────────────── */
+.form-wrap {
+  max-width: 780px;
+  margin: 0 auto 48px;
+  padding: 0 20px;
+}
+
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.form-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 24px 18px; }
+}
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+input, select, textarea {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+}
+
+select option { background: var(--card); }
+
+textarea { resize: vertical; min-height: 80px; }
+
+.btn-analyze {
+  margin-top: 24px;
+  width: 100%;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--accent), #0096b4);
+  border: none;
+  border-radius: 12px;
+  color: #000;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.btn-analyze:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,212,255,0.3);
+}
+
+.btn-analyze:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Spinner ─────────────────────────────────── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(0,0,0,0.3);
+  border-top-color: #000;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.loading .spinner { display: block; }
+.loading .btn-label { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Error message ───────────────────────────── */
+.error-msg {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #fca5a5;
+  font-size: 14px;
+  margin-top: 16px;
+  display: none;
+}
+
+/* ── Results ─────────────────────────────────── */
+#results {
+  max-width: 1100px;
+  margin: 0 auto 80px;
+  padding: 0 20px;
+  display: none;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.results-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tag-high   { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.tag-medium { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+.tag-low    { background: rgba(239,68,68,0.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+.tag-rising   { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+.tag-stable   { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.25); }
+.tag-declining{ background: rgba(239,68,68,0.12);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+
+/* ── Dashboard grid ──────────────────────────── */
+.dash-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: rgba(0,212,255,0.3); }
+
+.card-accent-bar {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+
+.bar-cyan   { background: linear-gradient(180deg, var(--accent), transparent); }
+.bar-purple { background: linear-gradient(180deg, var(--accent2), transparent); }
+.bar-green  { background: linear-gradient(180deg, var(--accent3), transparent); }
+.bar-amber  { background: linear-gradient(180deg, var(--warn), transparent); }
+.bar-red    { background: linear-gradient(180deg, var(--danger), transparent); }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.card-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.icon-cyan   { background: rgba(0,212,255,0.12); }
+.icon-purple { background: rgba(124,58,237,0.15); }
+.icon-green  { background: rgba(16,185,129,0.12); }
+.icon-amber  { background: rgba(245,158,11,0.12); }
+.icon-red    { background: rgba(239,68,68,0.12); }
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ── Salary tiers ────────────────────────────── */
+.salary-tiers { display: flex; flex-direction: column; gap: 12px; }
+
+.salary-tier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tier-label {
+  font-size: 12px;
+  color: var(--muted);
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.tier-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.tier-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+.tier-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  min-width: 130px;
+  text-align: right;
+}
+
+.user-estimate-box {
+  margin-top: 16px;
+  background: rgba(0,212,255,0.06);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.user-estimate-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.user-estimate-val   { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+/* ── Company list ────────────────────────────── */
+.company-list { display: flex; flex-direction: column; gap: 10px; }
+
+.company-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 10px 14px;
+  gap: 10px;
+}
+
+.company-name { font-weight: 500; font-size: 14px; }
+.company-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── Tech stack pills ────────────────────────── */
+.tech-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.tech-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ── Layoff risk meter ───────────────────────── */
+.risk-meter { margin-bottom: 16px; }
+
+.risk-bar-bg {
+  height: 10px;
+  background: var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+}
+
+.risk-high   { background: linear-gradient(90deg, var(--danger), #ff6b6b); width: 80%; }
+.risk-medium { background: linear-gradient(90deg, var(--warn), #fbbf24); width: 50%; }
+.risk-low    { background: linear-gradient(90deg, var(--accent3), #34d399); width: 25%; }
+
+/* ── Lists ───────────────────────────────────── */
+ul.dash-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+ul.dash-list li {
+  padding-left: 18px;
+  position: relative;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+ul.dash-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-size: 10px;
+  top: 3px;
+}
+
+/* ── Chips ───────────────────────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.chip.green { border-color: rgba(16,185,129,0.3); color: #34d399; background: rgba(16,185,129,0.08); }
+
+/* ── Wide cards ──────────────────────────────── */
+.card-full { grid-column: 1 / -1; }
+
+/* ── Overview card ───────────────────────────── */
+.overview-body { color: #94a3b8; font-size: 14px; line-height: 1.7; }
+
+/* ── Advice box ──────────────────────────────── */
+.advice-box {
+  background: rgba(124,58,237,0.07);
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 14px;
+  color: #c4b5fd;
+  line-height: 1.7;
+}
+
+/* ── Remote badge ────────────────────────────── */
+.remote-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* ── Stat number ─────────────────────────────── */
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ── Subtle section divider ──────────────────── */
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+/* ── Footer ──────────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Reveal animation ────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card { animation: fadeUp 0.5s ease both; }
+.card:nth-child(1) { animation-delay: 0.0s; }
+.card:nth-child(2) { animation-delay: 0.08s; }
+.card:nth-child(3) { animation-delay: 0.16s; }
+.card:nth-child(4) { animation-delay: 0.24s; }
+.card:nth-child(5) { animation-delay: 0.32s; }
+.card:nth-child(6) { animation-delay: 0.40s; }
+.card:nth-child(7) { animation-delay: 0.48s; }
+.card:nth-child(8) { animation-delay: 0.56s; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo-badge"><div class="logo-dot"></div>AI-Powered Career Intelligence</div>
+  <h1>Career<span>Pulse</span> AI</h1>
+  <p class="subtitle">Enter your domain and get instant, AI-driven job market intelligence — salary, trends, companies, and more.</p>
+</header>
+
+<!-- ── Form ── -->
+<div class="form-wrap">
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="field full">
+        <label>Job Domain / Role *</label>
+        <input id="domain" type="text" placeholder="e.g. Machine Learning Engineer, Full Stack Developer, Data Analyst…" />
+      </div>
+      <div class="field">
+        <label>Years of Experience</label>
+        <select id="experience">
+          <option value="0-1 years">0–1 years (Fresher)</option>
+          <option value="1-2 years">1–2 years</option>
+          <option value="3-5 years" selected>3–5 years</option>
+          <option value="5-8 years">5–8 years</option>
+          <option value="8-12 years">8–12 years</option>
+          <option value="12+ years">12+ years (Senior / Lead)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Location / Preference</label>
+        <input id="location" type="text" placeholder="e.g. India, USA, Remote, Hyderabad…" />
+      </div>
+      <div class="field full">
+        <label>Current Skills (optional)</label>
+        <textarea id="skills" placeholder="e.g. Python, React, AWS, SQL, TensorFlow…"></textarea>
+      </div>
+    </div>
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">
+      <div class="spinner" id="spinner"></div>
+      <span class="btn-label" id="btnLabel">⚡ Analyze My Career</span>
+    </button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+</div>
+
+<!-- ── Results ── -->
+<section id="results">
+  <div class="results-header">
+    <div class="results-title" id="resultsTitle">Report</div>
+  </div>
+  <div class="dash-grid" id="dashGrid"></div>
+</section>
+</main>
+
+<footer>CareerPulse AI &nbsp;·&nbsp; Powered by Gemini &nbsp;·&nbsp; Data is AI-generated and for guidance only</footer>
+
+<script>
+async function analyze() {
+  const domain = document.getElementById('domain').value.trim();
+  if (!domain) { showError('Please enter a job domain.'); return; }
+
+  setLoading(true);
+  hideError();
+  document.getElementById('results').style.display = 'none';
+
+  const body = {
+    domain,
+    experience: document.getElementById('experience').value,
+    location: document.getElementById('location').value.trim() || 'Global',
+    skills: document.getElementById('skills').value.trim(),
+  };
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.error || 'Unknown error');
+    renderResults(json.data, domain);
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function renderResults(d, domain) {
+  const grid = document.getElementById('dashGrid');
+  grid.innerHTML = '';
+
+  document.getElementById('resultsTitle').textContent = `Intelligence Report: ${d.domain_overview?.title || domain}`;
+  document.getElementById('results').style.display = 'block';
+
+  const cards = [
+    buildOverviewCard(d.domain_overview),
+    buildSalaryCard(d.salary_insights),
+    buildCompaniesCard(d.top_hiring_companies),
+    buildTechCard(d.booming_languages_and_tools),
+    buildLayoffCard(d.layoff_analysis),
+    buildSkillsCard(d.skill_gaps_and_recommendations),
+    buildTitlesCard(d.job_titles_to_target, d.remote_work_availability),
+    buildTipsCard(d.interview_tips),
+  ];
+
+  cards.forEach(c => { if (c) grid.appendChild(c); });
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Card builders ── */
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function makeCard(barCls, iconCls, icon, title) {
+  const card = el('div', 'card');
+  card.innerHTML = `<div class="card-accent-bar ${barCls}"></div>`;
+  const header = el('div', 'card-header');
+  header.innerHTML = `<div class="card-icon ${iconCls}">${icon}</div><div class="card-title">${title}</div>`;
+  card.appendChild(header);
+  return card;
+}
+
+function demandTag(level) {
+  if (!level) return '';
+  const cls = level.toLowerCase() === 'high' ? 'tag-high' : level.toLowerCase() === 'medium' ? 'tag-medium' : 'tag-low';
+  return `<span class="tag ${cls}">${level} Demand</span>`;
+}
+
+function buildOverviewCard(o) {
+  if (!o) return null;
+  const card = makeCard('bar-cyan', 'icon-cyan', '🌐', 'Domain Overview');
+  card.classList.add('card-full');
+  const body = el('div');
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      ${demandTag(o.demand_level)}
+    </div>
+    <p class="overview-body">${o.summary || ''}</p>
+    <hr class="section-divider"/>
+    <p style="font-size:13px;color:#94a3b8;"><strong style="color:#e2e8f0;">Future Outlook:</strong> ${o.future_outlook || ''}</p>
+  `;
+  card.appendChild(body);
+  return card;
+}
+
+function buildSalaryCard(s) {
+  if (!s) return null;
+  const card = makeCard('bar-green', 'icon-green', '💰', 'Salary Insights');
+
+  const tiers = [
+    { label: 'Entry (0-2y)', val: s.entry_level?.range, pct: '30%', color: '#34d399' },
+    { label: 'Mid (3-5y)',   val: s.mid_level?.range,   pct: '60%', color: '#00d4ff' },
+    { label: 'Senior (6+)', val: s.senior_level?.range, pct: '90%', color: '#7c3aed' },
+  ];
+
+  const tiersHtml = tiers.map(t => `
+    <div class="salary-tier">
+      <span class="tier-label">${t.label}</span>
+      <div class="tier-bar-bg"><div class="tier-bar-fill" style="background:${t.color};width:${t.pct};"></div></div>
+      <span class="tier-val">${t.val || '—'}</span>
+    </div>
+  `).join('');
+
+  const body = el('div');
+  body.innerHTML = `
+    <div class="salary-tiers">${tiersHtml}</div>
+    <div class="user-estimate-box" style="margin-top:16px;">
+      <div class="user-estimate-label">Your Estimated Salary</div>
+      <div class="user-estimate-val">${s.user_estimate || '—'}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:6px;">${s.notes || ''}</div>
+    </div>
+  `;
+  card.appendChild(body);
+  return card;
+}
+
+function buildCompaniesCard(list) {
+  if (!list?.length) return null;
+  const card = makeCard('bar-purple', 'icon-purple', '🏢', 'Top Hiring Companies');
+  const body = el('div', 'company-list');
+  list.slice(0, 6).forEach(c => {
+    body.innerHTML += `
+      <div class="company-item">
+        <div>
+          <div class="company-name">${c.name}</div>
+          <div class="company-meta">${c.notable_roles || ''}</div>
+        </div>
+        <span class="tag ${c.type === 'FAANG' ? 'tag-high' : c.type === 'Startup' ? 'tag-medium' : 'tag-stable'}">${c.type || ''}</span>
+      </div>`;
+  });
+  card.appendChild(body);
+  return card;
+}
+
+function buildTechCard(list) {
+  if (!list?.length) return null;
+  const card = makeCard('bar-cyan', 'icon-cyan', '⚙️', 'Booming Languages & Tools');
+  const body = el('div', 'tech-grid');
+  list.forEach(t => {
+    const cls = t.trend?.toLowerCase() === 'rising' ? 'tag-rising' : t.trend?.toLowerCase() === 'declining' ? 'tag-declining' : 'tag-stable';
+    body.innerHTML += `
+      <div class="tech-pill">
+        <span>${t.name}</span>
+        <span class="tag ${cls}" style="padding:2px 8px;font-size:10px;">${t.trend || ''}</span>
+      </div>`;
+  });
+  card.appendChild(body);
+
+  // Add categories note
+  const note = el('p', '', '');
+  note.style.cssText = 'font-size:12px;color:#64748b;margin-top:14px;';
+  note.textContent = list.map(t => `${t.name}: ${t.why_important}`).join(' • ');
+  card.appendChild(note);
+  return card;
+}
+
+function buildLayoffCard(l) {
+  if (!l) return null;
+  const card = makeCard('bar-red', 'icon-red', '📉', 'Layoff Analysis');
+  const riskLvl = (l.risk_level || 'medium').toLowerCase();
+  const barCls = riskLvl === 'high' ? 'risk-high' : riskLvl === 'medium' ? 'risk-medium' : 'risk-low';
+  const tagCls = riskLvl === 'high' ? 'tag-low' : riskLvl === 'medium' ? 'tag-medium' : 'tag-high';
+
+  const body = el('div');
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span style="font-size:13px;color:#94a3b8;">Risk Level:</span>
+      <span class="tag ${tagCls}">${l.risk_level || '—'}</span>
+    </div>
+    <div class="risk-bar-bg"><div class="risk-bar-fill ${barCls}"></div></div>
+    <p style="font-size:13px;color:#94a3b8;margin-top:12px;">${l.recent_layoffs || ''}</p>
+    ${l.affected_companies?.length ? `<div style="margin-top:12px;"><span style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;">Affected Companies</span><div class="chips" style="margin-top:8px;">${l.affected_companies.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div>` : ''}
+    ${l.safe_niches ? `<hr class="section-divider"/><p style="font-size:13px;"><strong style="color:#34d399;">Safe Niches:</strong> <span style="color:#94a3b8;">${l.safe_niches}</span></p>` : ''}
+  `;
+  card.appendChild(body);
+  return card;
+}
+
+function buildSkillsCard(s) {
+  if (!s) return null;
+  const card = makeCard('bar-amber', 'icon-amber', '🎯', 'Skill Gaps & Recommendations');
+  const body = el('div');
+  body.innerHTML = `
+    ${s.missing_skills?.length ? `<div style="margin-bottom:14px;"><span style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;">Skills to Acquire</span><div class="chips" style="margin-top:8px;">${s.missing_skills.map(sk=>`<span class="chip">${sk}</span>`).join('')}</div></div>` : ''}
+    ${s.certifications?.length ? `<div style="margin-bottom:14px;"><span style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;">Recommended Certifications</span><ul class="dash-list" style="margin-top:8px;">${s.certifications.map(c=>`<li>${c}</li>`).join('')}</ul></div>` : ''}
+    ${s.advice ? `<div class="advice-box">${s.advice}</div>` : ''}
+  `;
+  card.appendChild(body);
+  return card;
+}
+
+function buildTitlesCard(titles, remote) {
+  if (!titles?.length && !remote) return null;
+  const card = makeCard('bar-purple', 'icon-purple', '🔖', 'Job Titles & Remote Work');
+  const body = el('div');
+  const rCls = (remote||'').toLowerCase() === 'high' ? 'tag-high' : (remote||'').toLowerCase() === 'medium' ? 'tag-medium' : 'tag-low';
+  body.innerHTML = `
+    ${remote ? `<div style="margin-bottom:16px;"><span style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;">Remote Availability</span><br/><div class="remote-badge" style="margin-top:6px;"><span class="tag ${rCls}">${remote}</span></div></div>` : ''}
+    <span style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;">Target Roles</span>
+    <div class="chips" style="margin-top:10px;">
+      ${(titles||[]).map(t=>`<span class="chip green">${t}</span>`).join('')}
+    </div>
+  `;
+  card.appendChild(body);
+  return card;
+}
+
+function buildTipsCard(tips) {
+  if (!tips?.length) return null;
+  const card = makeCard('bar-green', 'icon-green', '💡', 'Interview Tips');
+  const body = el('ul', 'dash-list');
+  tips.forEach(t => { body.innerHTML += `<li>${t}</li>`; });
+  card.appendChild(body);
+  return card;
+}
+
+/* ── Utilities ── */
+function setLoading(on) {
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = on;
+  btn.classList.toggle('loading', on);
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('errorMsg').style.display = 'none';
+}
+
+// Allow Enter key on domain field
+document.getElementById('domain').addEventListener('keydown', e => {
+  if (e.key === 'Enter') analyze();
+});
+</script>
+</body>
+</html>
